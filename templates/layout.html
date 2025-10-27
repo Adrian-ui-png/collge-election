@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}E-Voting System{% endblock %}</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Gilda+Display&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --royal-purple: #4A148C;
+            --deep-purple: #6A1B9A;
+            --gold-accent: #FFD700;
+            --dark-gold: #B8860B;
+            --slate-gray: #475569;
+            --text-dark: #1f2937;
+            --text-light: #e2e8f0;
+            --bg-light: #f3f4f6;
+            --card-bg: #ffffff;
+            --muted: #6b7280;
+            --poppins: 'Poppins', sans-serif;
+            --gilda: 'Gilda Display', serif;
+        }
+
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            font-family: var(--poppins);
+            background-color: var(--bg-light);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            color: var(--text-dark);
+        }
+
+        /* Header / Navigation */
+        .header {
+            background: linear-gradient(90deg, var(--royal-purple), var(--deep-purple));
+            box-shadow: 0 6px 20px rgba(12, 14, 20, 0.15);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        .header-nav { display:flex; align-items:center; justify-content:space-between; height:72px; }
+        .logo-link { display:flex; align-items:center; gap:.75rem; text-decoration:none; }
+        .logo-img { height:44px; width:auto; }
+        .nav-title { font-family:var(--gilda); color:var(--gold-accent); font-size:1.125rem; }
+
+        .nav-links { display:flex; gap:1rem; }
+        .nav-link { color: rgba(255,255,255,0.95); text-decoration:none; font-weight:600; padding:.5rem .75rem; border-radius:.5rem; }
+        .nav-link:hover { background: rgba(255,255,255,0.06); }
+
+        /* Utility containers */
+        .page-center { display:flex; align-items:center; justify-content:center; padding:3rem 1rem; min-height: calc(100vh - 140px); }
+        .page-section { padding:3rem 1rem; }
+
+        .content-card { background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(255,255,255,0.96)); border-radius:16px; padding:2rem; box-shadow:0 20px 40px rgba(16,24,40,0.06); max-width:900px; width:100%; }
+        .content-card.small { max-width:420px; padding:2.5rem; }
+        .content-card.center { margin:0 auto; }
+
+        /* Forms & Inputs */
+        .form-group { margin-bottom:1rem; }
+        label { display:block; margin-bottom:.5rem; font-weight:600; color:var(--muted); }
+        .input { width:100%; padding:.9rem 1rem; border-radius:10px; border:1px solid #e6e9ef; font-size:1rem; background:white; box-sizing:border-box; }
+        .input:focus { outline:none; box-shadow:0 6px 18px rgba(74,20,140,0.06); border-color:var(--royal-purple); }
+
+        .btn { display:inline-flex; align-items:center; justify-content:center; gap:.5rem; padding:.85rem 1.25rem; border-radius:10px; border:none; cursor:pointer; font-weight:700; }
+        .btn-primary { background: linear-gradient(90deg,var(--gold-accent),var(--dark-gold)); color:var(--royal-purple); }
+        .btn-secondary { background: transparent; border:1px solid rgba(16,24,40,0.06); color:var(--muted); }
+
+        /* Candidate cards */
+        .candidate-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:1rem; }
+        .candidate { padding:1rem; border-radius:10px; border:1px solid #eef2f7; text-align:center; cursor:pointer; transition:all .2s ease; background:#fff; }
+        .candidate:hover { transform:translateY(-6px); box-shadow:0 10px 25px rgba(16,24,40,0.06); border-color:var(--gold-accent); }
+        .candidate.selected { outline:3px solid rgba(255,215,0,0.15); }
+
+        /* Dashboard cards/grid */
+        .grid { display:grid; gap:1.25rem; grid-template-columns:1fr; }
+        @media(min-width:768px){ .grid { grid-template-columns: repeat(2,1fr); } }
+        @media(min-width:1100px){ .grid { grid-template-columns: repeat(3,1fr); } }
+
+        .card { background:var(--card-bg); padding:1.5rem; border-radius:12px; box-shadow:0 12px 30px rgba(16,24,40,0.04); }
+
+        /* Flash messages */
+        .flash-container { position: fixed; top:80px; right: 1rem; z-index:60; display:flex; flex-direction:column; gap:.5rem; }
+        .flash-message { padding:.85rem 1rem; border-radius:.5rem; font-weight:600; box-shadow:0 8px 20px rgba(12,14,20,0.06); }
+        .flash-message.error { background:#fee2e2; color:#991b1b; }
+        .flash-message.success { background:#dcfce7; color:#065f46; }
+        .flash-message.info { background:#dbeafe; color:#1e3a8a; }
+
+        /* Footer */
+        .footer { background: linear-gradient(90deg, var(--royal-purple), var(--deep-purple)); color: white; padding:1rem 0; margin-top:auto; }
+
+        /* Small helpers */
+        .muted { color:var(--muted); }
+    </style>
+</head>
+<body class="h-full flex flex-col">
+    <header class="header">
+        <nav class="container">
+            <div class="header-nav">
+                <a href="{{ url_for('index') }}" class="logo-link">
+                    <img src="{{ url_for('static', filename='images/naipunya.webp') }}" alt="Naipunnya Logo" class="logo-img">
+                </a>
+                
+                <div class="nav-title-container">
+                  <span class="nav-title">NIMIT E-Voting</span>
+                </div>
+
+                <div class="nav-links">
+                    {% if 'roll_number' in session %}
+                    <a href="{{ url_for('logout') }}" class="nav-link">Logout</a>
+                    {% elif 'admin_user' in session %}
+                    <a href="{{ url_for('admin_logout') }}" class="nav-link">Admin Logout</a>
+                    {% else %}
+                    <a href="{{ url_for('admin_login') }}" class="nav-link">Admin Login</a>
+                    {% endif %}
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="flash-container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+            <div class="flash-message {% if category == 'error' %}error{% elif category == 'success' %}success{% else %}info{% endif %}">
+            {{ message }}
+            </div>
+        {% endfor %}
+        {% endif %}
+    {% endwith %}
+    </div>
+
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <div class="container footer-content">
+            &copy; 2024 College E-Voting System. All Rights Reserved.
+        </div>
+    </footer>
+    
+    <script src="https://www.gstatic.com/firebasejs/8.6.8/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.6.8/firebase-database.js"></script>
+</body>
+</html>

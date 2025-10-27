@@ -1,0 +1,90 @@
+{% extends "layout.html" %}
+{% block title %}Student Login{% endblock %}
+{% block content %}
+
+<div class="page-center">
+    <div class="content-card small center">
+        <div style="text-align:center; margin-bottom:1rem;">
+            <h2 style="font-family:var(--gilda); margin:0; color:var(--gold-accent); font-size:1.5rem;">Student Portal</h2>
+            <p class="muted" style="margin-top:.5rem;">Please log in to cast your vote securely.</p>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+            <div class="flash-message {{ 'error' if category == 'error' else 'success' if category=='success' else 'info' }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        <form action="{{ url_for('login') }}" method="POST">
+            <div class="form-group">
+                <label for="roll_number">Roll Number</label>
+                <input type="text" id="roll_number" name="roll_number" class="input" placeholder="e.g., 24BCA01" required>
+            </div>
+            <div class="form-group">
+                <label for="admission_number">Admission Number</label>
+                <input type="password" id="admission_number" name="admission_number" class="input" placeholder="Your admission number" required>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">Secure Login</button>
+        </form>
+
+        <div style="text-align:center; margin:1.25rem 0; color:var(--muted);">Or</div>
+
+        <div style="text-align:center;">
+            <div id="reader" style="max-width:260px; margin:0 auto 0.75rem; border-radius:10px; overflow:hidden; border:3px solid var(--gold-accent);"></div>
+            <div id="scan-feedback" class="muted" style="font-weight:600;"></div>
+            <p class="muted" style="margin-top:.5rem;">Scan your QR code to log in instantly.</p>
+        </div>
+    </div>
+</div>
+
+<script src="https://unpkg.com/html5-qrcode/html5-qrcode.min.js"></script>
+<script>
+    const feedbackEl = document.getElementById('scan-feedback');
+    const rollInput = document.getElementById('roll_number');
+    const admissionInput = document.getElementById('admission_number');
+
+    function onScanSuccess(decodedText, decodedResult) {
+        // You can use the decodedText directly here if you want to perform a manual login.
+        // Or, you can make an API call to your Flask backend.
+        // For a full system, a fetch request is better.
+        // Example with fetch:
+        fetch('{{ url_for("scan") }}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ roll_number: decodedText })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // If the backend says the QR is valid and the user hasn't voted,
+                // you can now redirect them to the voting page.
+                window.location.href = "{{ url_for('vote') }}";
+            } else {
+                // Otherwise, show the error message from the backend
+                alert(data.message);
+                feedbackEl.textContent = data.message;
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            feedbackEl.textContent = 'An error occurred during the scan. Please try manual login.';
+        });
+
+        html5QrcodeScanner.pause();
+    }
+
+    function onScanFailure(error) {
+        // This is where you would handle scan failures.
+        // For a seamless user experience, you might just ignore minor errors.
+    }
+
+    let html5QrcodeScanner = new Html5QrcodeScanner(
+        "reader", { fps: 10, qrbox: { width: 250, height: 250 } }, false
+    );
+    html5QrcodeScanner.render(onScanSuccess, onScanFailure);
+</script>
+{% endblock %}

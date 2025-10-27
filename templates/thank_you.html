@@ -1,0 +1,20 @@
+{% extends "layout.html" %}
+{% block title %}Vote Cast{% endblock %}
+{% block content %}
+
+<div class="page-center">
+    <div class="content-card small center" style="text-align:center;">
+        <div style="margin-bottom:1rem;">
+            <svg style="height:56px; width:56px; color:#22c55e;" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+        </div>
+        <h2 style="font-family:var(--gilda); margin:0;">{{ message }}</h2>
+        <p class="muted" style="margin-top:.5rem;">Your response has been recorded securely. Thank you for voting!</p>
+        <div style="margin-top:1rem;">
+            <a href="{{ url_for('index') }}" class="btn btn-primary">Return to Homepage</a>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
