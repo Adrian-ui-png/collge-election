@@ -14,9 +14,9 @@ app = Flask(__name__)
 app.secret_key = os.urandom(24)
 
 # --- Firebase Configuration ---
-cred = credentials.Certificate("college-project-4e69b-firebase-adminsdk-fbsvc-45dbe17a77.json")
+cred = credentials.Certificate("")
 firebase_admin.initialize_app(cred, {
-    'databaseURL': 'https://college-project-4e69b-default-rtdb.asia-southeast1.firebasedatabase.app/'
+    '
 })
 
 def get_db_ref():
